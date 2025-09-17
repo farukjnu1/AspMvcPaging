@@ -1,0 +1,105 @@
+﻿@model AspMvcPaging.ViewModels.ItemVM
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var pageSizes = new int[] { 10, 20, 50, 100 };
+}
+
+<div>
+    <h1>ASP.NET MVC - Pagination Example</h1>
+
+    <form id="demoForm">
+        <div class="row">
+            <div class="col-md-2">
+                <select onchange="this.form.submit()" name="pageSize" class="form-control">
+                    <option value="0">Page Size</option>
+                    @foreach (var pageSize in pageSizes)
+                    {
+                        var Selected = Model.Pager.PageSize == pageSize ? "selected" : "";
+                        <option value="@pageSize" @Selected>@pageSize</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-7">
+                <input type="hidden" name="TotalItems" value="@Model.Pager.TotalItems" />
+                <input type="hidden" name="CurrentPage" value="@Model.Pager.CurrentPage" />
+                <input type="hidden" name="PageSize" value="@Model.Pager.PageSize" />
+                <input type="hidden" name="TotalPages" value="@Model.Pager.TotalPages" />
+                <input type="hidden" name="StartPage" value="@Model.Pager.StartPage" />
+                <input type="hidden" name="EndPage" value="@Model.Pager.EndPage" />
+                <input type="hidden" name="Sort" value="@Model.Pager.Sort" />
+            </div>
+            <div class="col-md-3">
+                <input type="search" name="searchname" />
+                <button type="submit">Search</button>
+            </div>
+        </div>
+
+    </form>
+
+
+    <div class="row">
+        <div class="col-md-12">
+
+            <!-- items being paged -->
+            <table class="table table-border">
+                <thead>
+                    <tr>
+                        <th>
+                            <a href="~/Home/Index?isSort=true&sortColumn=ID&sort=@Model.Pager.Sort">id</a>
+                        </th>
+                        <th>
+                            <a href="~/Home/Index?isSort=true&sortColumn=Name&sort=@Model.Pager.Sort">Name</a>
+                        </th>
+                    </tr>
+                </thead>
+                @foreach (var item in Model.Items)
+                {
+                    <tbody>
+                        <tr>
+                            <td>@item.ID</td>
+                            <td>@item.Name</td>
+                        </tr>
+                    </tbody>
+                }
+            </table>
+
+            <!-- pager -->
+            @if (Model.Pager.EndPage > 1)
+            {
+                <ul class="pagination">
+                    @if (Model.Pager.CurrentPage > 1)
+                    {
+                        <li>
+                            <a href="~/Home/Index">First</a>
+                        </li>
+                            <li>
+                                <a href="~/Home/Index?page=@(Model.Pager.CurrentPage - 1)">Previous</a>
+                            </li>
+                    }
+
+                    @for (var p = Model.Pager.StartPage; p <= Model.Pager.EndPage; p++)
+                    {
+                        <li class="@(p == Model.Pager.CurrentPage ? "active" : "")">
+                            <a href="~/Home/Index?page=@p">@p</a>
+                        </li>
+                    }
+
+                    @if (Model.Pager.CurrentPage < Model.Pager.TotalPages)
+                    {
+                        <li>
+                            <a href="~/Home/Index?page=@(Model.Pager.CurrentPage + 1)">Next</a>
+                        </li>
+                            <li>
+                                <a href="~/Home/Index?page=@(Model.Pager.TotalPages)">Last</a>
+                            </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+
+</div>
+<hr />
